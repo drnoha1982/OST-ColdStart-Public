@@ -2,11 +2,19 @@
 
 ## Code and aggregate-results repository
 
-This repository contains selected study implementation sources and the tie-aware evaluator. Aggregate-results upload is incomplete; see the repository contents for the currently available files. It is a separate release candidate, not the complete private reproducibility archive. Published at the corresponding author's request; upstream rights remain applicable. No blanket license for third-party material is asserted.
+This repository contains all 89 files of the selected public code and aggregate-results package, including the study implementation sources, tie-aware evaluator, aggregate tables and source manifest. It is not the complete private reproducibility archive. Published at the corresponding author's request; upstream rights remain applicable. No blanket license for third-party material is asserted.
 
 ### Quick check
 
-Use Python 3.13 and install `requirements.txt`. Run `python test_tie_aware_metrics.py`. Aggregate consistency checking requires the remaining aggregate files; it does not check individual predictions or model training.
+Use Python 3.13 and install `requirements.txt`. Run:
+
+```bash
+python -m pip install -r requirements.txt
+python test_tie_aware_metrics.py
+python check_aggregate_results.py
+```
+
+The local public package passed all five exhaustive permutation cases and the aggregate consistency check (40 stored rows, eight models, five seeds, six metrics). The latter checks archived per-seed aggregate rows against the study summary, not individual predictions or model training. `SOURCE_MANIFEST.csv` records SHA-256 digests of the selected source-derived files.
 
 ### Data
 
@@ -14,7 +22,7 @@ The frozen input is the deduplicated original PrimeKG baseline distributed with 
 
 ### Scope and limitations
 
-The complete private review archive previously reproduced six metrics from 40 stored score matrices (8 models, 5 seeds; 10,736 disease-seed-model records) and 42 cluster-aware statistical comparisons. This candidate does not reproduce these from individual predictions without the separate inputs. `private_input_workflow/` preserves reference audit scripts that require the complete original archive layout; they are not standalone entry points. `research_sources/` and `recovered_sources/` contain archived implementation scripts; their training dependencies, data paths and external inputs must be configured. Full retraining has not been independently verified. The exact split manifests and frozen scores/labels remain withheld pending redistribution review. The editor must be informed of this limitation; this release alone does not fulfill a request for public access to those artifacts.
+The complete private review archive previously reproduced six metrics from 40 stored score matrices (8 models, 5 seeds; 10,736 disease-seed-model records) and 42 cluster-aware statistical comparisons. This public package does not reproduce these from individual predictions without the separate inputs. `private_input_workflow/` preserves reference audit scripts that require the complete original archive layout; they are not standalone entry points. `research_sources/` and `recovered_sources/` contain archived implementation scripts; their training dependencies, data paths and external inputs must be configured. Full retraining has not been independently verified. The exact split manifests and frozen scores/labels remain withheld pending redistribution review. The editor must be informed of this limitation; this release alone does not fulfill a request for public access to those artifacts.
 
 ### Upstream implementations
 
