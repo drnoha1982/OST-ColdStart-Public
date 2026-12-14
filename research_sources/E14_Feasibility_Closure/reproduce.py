@@ -1,0 +1,25 @@
+from pathlib import Path
+import pandas as pd, zipfile, hashlib
+P=Path('/mnt/data'); O=P/'E14_Feasibility_Closure'; O.mkdir(exist_ok=True)
+a=pd.read_csv(P/'E14_Historical_Audit_V4/E14_all_88_pair_audit_v4.csv')
+r=pd.read_csv(P/'E14_Remapping_Local/E14_Mondo_Remapping_Candidates.csv')
+# Evidence added independently of score files. Clinical activity is not necessarily proof of efficacy.
+E={'FDA_00050':(2020,'https://doi.org/10.1200/JCO.2020.38.15_suppl.10506','Combination activity reported in pediatric BRAF-mutant LGG.'),'FDA_00058':(2021,'https://pubmed.ncbi.nlm.nih.gov/34388386/','TALAPRO-1 monotherapy activity in mCRPC.'),'FDA_00065':(2020,'https://pubmed.ncbi.nlm.nih.gov/32761328/','Phase II hepatic perfusion in ocular melanoma liver metastases.'),'FDA_00069':(2021,'https://doi.org/10.1007/s10637-021-01166-7','Case report of partial response on combination; subtype-specific.'),'FDA_00084':(2018,'https://pubmed.ncbi.nlm.nih.gov/30262852/','Phase II maintenance DFMO in high-risk neuroblastoma.'),'FDA_00096':(2020,'https://pmc.ncbi.nlm.nih.gov/articles/PMC7556127/','Phase 1b combination activity in follicular lymphoma.'),'FDA_00114':(2019,'https://www.annalsofoncology.org/article/S0923-7534%2819%2958216-3/fulltext','PHAEDRA conference results in advanced endometrial cancer.'),'FDA_00141':(2021,'https://doi.org/10.1200/JCO.2021.39.15_suppl.3003','ASCO early clinical evidence in NRG1 fusion cancers; not unrestricted disease indication.'),'FDA_00171':(2018,'https://pubmed.ncbi.nlm.nih.gov/29444231/','MOR208 phase IIa activity in follicular lymphoma.'),'FDA_00194':(2020,'https://pmc.ncbi.nlm.nih.gov/articles/PMC7748730/','Phase 1b/II gastric/GEJ study; prior clinical association, not proof of benefit in resectable setting.')}
+a['closure_status']=a.strict_set_decision_v4.map(lambda x:'UNRESOLVED_MAPPING' if x in ['UNRESOLVED','REMAP_SUBTYPE_BEFORE_DECISION'] else 'EXCLUDED_PREVIOUS_AUDIT')
+a['new_evidence_year']=pd.NA;a['new_evidence_url']='';a['new_evidence_scope']=''
+for i,row in a.iterrows():
+ if row.e14b_v4_status=='PRE_CUTOFF_TRIAL_ACTIVITY_ONLY':
+  y,u,s=E[row.event_id];a.loc[i,['new_evidence_year','new_evidence_url','new_evidence_scope','closure_status']]=[y,u,s,'EXCLUDED_PRE_CUTOFF_CLINICAL_ASSOCIATION']
+assert len(a)==88 and not a[['drug_index','disease_index']].duplicated().any()
+a.to_csv(O/'original_pair_closure.csv',index=False)
+s=a.groupby('closure_status').covered_by_existing_test_queries.agg(pair_count='size',covered_count='sum').reset_index();s.to_csv(O/'closure_summary.csv',index=False)
+r.to_csv(O/'unresolved_remapping_candidates.csv',index=False)
+with zipfile.ZipFile(P/'E14_FDA_Source_Collection_V2.zip') as z:
+ events=pd.read_csv(z.open('e14_fda_approval_events_v2.csv'));print(events.columns.tolist());print(len(events));
+ events.to_csv(O/'source_events.csv',index=False)
+(O/'README.txt').write_text('E14 feasibility closure, not completed temporal model validation. Original 88 lexical candidates only; no scores read by this script. Prior V4 dispositions inherited, not independently reverified. New evidence flags prior clinical association, not necessarily prior efficacy or approval for exact regimen. Release boundary 2022-05-02 is provisional, source-specific timestamps unverified. Remapping candidates remain unresolved; full alias-based screening of 200 notifications not completed. No strict eligible pair certified; this does not establish that no eligible pair exists. Do not compute zero-valued metrics or claim prospective validation.\n')
+(O/'manuscript_and_rebuttal_draft.txt').write_text('Manuscript: We conducted an exploratory retrospective feasibility audit using 200 FDA oncology and hematology approval notifications collected for 2022–2025. Lexical screening yielded 88 unique candidate drug–disease pairs absent from recorded therapeutic relations. Historical review and disease-scope checks identified prior clinical associations and unresolved mappings. No pair was certified as eligible for strict temporal evaluation in this audit. The public-release boundary is not a verified source-specific data freeze. We therefore do not report temporal ranking metrics or claim prospective validation. This audit is limited by lexical retrieval and unresolved mappings.\n\nRebuttal draft: We agree that disease-level held-out evaluation does not establish prospective generalization. We attempted a retrospective FDA-based temporal feasibility audit and documented candidate exclusions, historical evidence, and mapping limitations. The audit did not establish a sufficiently verified temporal test set. We therefore refrain from reporting temporal performance or claiming that the method predicts previously unknown future indications. This limitation remains open and is explicitly acknowledged.\n')
+with zipfile.ZipFile(P/'E14_Feasibility_Closure.zip','w',zipfile.ZIP_DEFLATED) as z:
+ for f in O.iterdir():z.write(f,f.name)
+ z.write(P/'e14_close_audit.py','reproduce.py')
+print(s.to_string(index=False)); print((P/'E14_Feasibility_Closure.zip').stat().st_size)
