@@ -1,0 +1,16 @@
+model,seed,rows,candidates,labels_and_ids_identical,maximum_absolute_score_difference
+OST,0,258,7957,True,0.0
+OST,1,332,7957,True,0.0
+OST,2,271,7957,True,0.0
+OST,3,250,7957,True,0.0
+OST,4,231,7957,True,0.0
+TFIDF,0,258,7957,True,0.0
+TFIDF,1,332,7957,True,0.0
+TFIDF,2,271,7957,True,0.0
+TFIDF,3,250,7957,True,0.0
+TFIDF,4,231,7957,True,0.0
+Popularity,0,258,7957,True,0.0
+Popularity,1,332,7957,True,0.0
+Popularity,2,271,7957,True,0.0
+Popularity,3,250,7957,True,0.0
+Popularity,4,231,7957,True,0.0
